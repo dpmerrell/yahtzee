@@ -1,4 +1,22 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools==81.0.0"]
 build-backend = "setuptools.build_meta"
 
+[project]
+name = "yahtzee-solve"
+version = "0.0.1"
+description = "Yahtzee solver and interactive command line tool"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["setuptools==81.0.0"]
+license = "MIT"
+license-files = ["LICENSE.txt"]
+
+[project.scripts]
+play_yahtzee = "yahtzee:play_interactive_game"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+yahtzee = ["game_state_values.pkl"]

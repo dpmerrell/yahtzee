@@ -1,3 +1,8 @@
-build
-*.egg-info
-*.pyc
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+results/
+slurm-*.out

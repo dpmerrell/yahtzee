@@ -1,77 +1,42 @@
-# yahtzee
-A Yahtzee-solving python package and command line tool.
+# Yahtzee solver
 
-The algorithm yields the mathematically-guaranteed optimal strategy*. That is, it maximizes expected score for a single game of Yahtzee.
+This project starts from the installed `yahtzee-solve` 0.0.1 package by David
+Merrell. Its [upstream repository](https://github.com/dpmerrell/yahtzee) and
+original license are credited in this project. The solver source and precomputed
+game state values are in `src/yahtzee`.
 
-The command line tool (`play_yahtzee`) guides you through a game and advises you on the best moves to make.
+## Install
 
-The algorithm assumes "vanilla" rules. It attains an average score of 229.638 points.
+Use Python 3.12. Create a virtual environment on the machine where you will
+run the project. On a Linux cluster, load the site's Python 3.12 module first
+if required.
 
-***Important caveat**: the algorithm does not account for the 35-point upper section bonus. In practice it usually gets the bonus. Even when it doesn't, it attains a very high score (the 229.683 average excludes the bonus!). A future version may account for the bonus, but it would significantly increase the size of the state space.
-
-## Installation
-
-Make sure you have python >= 3.8.
-I recommend using a virtual environment:
-
-`$ source my_py38_env`
-
-Install the [`yahtzee-solve` project](https://pypi.org/project/yahtzee-solve/) from PyPI, via pip:
-
-```
-(my_py38_env)$ pip install yahtzee-solve
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install --no-build-isolation .
+.venv/bin/play_yahtzee
 ```
 
-Congratulations! The `yahtzee` package and `play_yahtzee` command line tool are now installed.
+On Windows, use `python -m venv .venv` with Python 3.12 on PATH and run the
+corresponding commands using `.venv\Scripts\python.exe` and
+`.venv\Scripts\play_yahtzee.exe`.
 
-## Command line tool
-After installation, you can run the interactive command line tool `play_yahtzee`:
+The solver uses `pkg_resources` to load its packaged data, so setuptools
+81.0.0 is pinned for both building and running the package.
 
+## Play an automated match
+
+```python
+from yahtzee_tournament import RandomLegalAgent, SolverAgent, play_match
+
+result = play_match([RandomLegalAgent(seed=1), SolverAgent()], seed=42)
+print([card.total for card in result.scorecards])
+print(result.winners)  # Zero-based seat indices, including any ties.
 ```
-(my_py38_env)$ play_yahtzee
 
-###### STARTING GAME ######
-
-    Roll all of your dice!
-    Enter all of your dice here:
-    
-```
-The prompts will lead you through a game of Yahtzee and advise you on the best moves to make.
-
-Just enter your dice as a sequence of five numbers: E.g., `31624` or `63236`.
-
-## Python package
-The `yahtzee` python package has the following components:
-* A dynamic programming algorithm that solves the whole game (`solve_game`, `solve_turn`)
-* Precomputed results for that algorithm (`PRECOMP_STATE_VALUES`) (you can compute those results for yourself, but it will take hours)
-* An object-oriented interface for the algorithm to interact with a game of Yahtzee (`OptimalPlayer`, `InteractiveGame`)
-* A command line script based on that interface (`play_interactive_game()`)
-
-You would only need to deal with the package if you were incorporating the solver into some larger project.
-
-The source code is small -- look through it for details.
-
-## Algorithmic ideas
-
-Yahtzee is a [Markov Decision Process](https://en.wikipedia.org/wiki/Markov_decision_process).
-It has convenient properties that make it straightforward to solve.
-
-The solver uses dynamic programming to compute the best action for every possible state in a game of Yahtzee.
-It iterates through every possible state and finds the action yielding maximal expected score (subject to the game's randomness).
-The algorithm stores these expected scores and optimal actions in a pair of tables.
-The table of actions is called the _policy_.
-
-It turns out Yahtzee's state space has an interesting structure that makes it economical to 
-1. Store a cache of expected scores for a very small number (2^13 = 8192) of states.
-2. At play time, recompute a small portion of the entire game's policy at the beginning of each turn.
-
-This design strikes a balance between memory and computation. A very small number of expected values are stored, but some computation is required during the game.
-
-(In a fully automated setting where speed matters, it may be better to just store the entire policy.)
-
-
-## Legal stuff
-
-This software is distributed under an MIT license, see LICENSE.txt.
-
-The name "Yahtzee" may or may not be trademarked. I don't know, Hasbro can get in touch with me if they have problems with what I'm doing
+The engine plays one round per scoring category. Each agent rolls five dice,
+can reroll up to twice, and fills one unused category per round. To add an
+agent, implement `choose_action(observation)` and return an entry from
+`observation.legal_actions`. A scoring action is an index into `CATEGORIES`.
+A reroll action is a tuple of six counts, one for each die face.
